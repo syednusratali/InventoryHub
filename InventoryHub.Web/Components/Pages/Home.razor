@@ -1,0 +1,32 @@
+﻿@page "/"
+@using System.Net.Http.Json
+
+<PageTitle>InventoryHub</PageTitle>
+
+<h1>InventoryHub</h1>
+
+@if (items is null)
+{
+    <p>Loading inventory...</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in items)
+        {
+            <li>@item.Name — Qty: @item.Quantity — $@item.Price</li>
+        }
+    </ul>
+}
+
+@code {
+    private List<InventoryItem>? items;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var http = new HttpClient { BaseAddress = new Uri("http://localhost:5210/") };
+        items = await http.GetFromJsonAsync<List<InventoryItem>>("api/inventory");
+    }
+
+    private record InventoryItem(int Id, string Name, int Quantity, decimal Price);
+}
